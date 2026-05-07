@@ -1,0 +1,10 @@
+django
+djangorestframework
+django-environ
+mysqlclient
+redis
+django-redis
+drf-spectacular
+PyYAML
+drf-yasg
+flake8

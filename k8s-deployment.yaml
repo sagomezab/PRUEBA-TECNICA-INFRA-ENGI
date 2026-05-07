@@ -1,0 +1,54 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: django-app
+
+spec:
+  replicas: 2
+
+  selector:
+    matchLabels:
+      app: django-app
+
+  template:
+
+    metadata:
+      labels:
+        app: django-app
+
+    spec:
+
+      containers:
+
+        - name: django-app
+
+          image: prueba-infra-ey:latest
+
+          ports:
+            - containerPort: 8000
+
+          env:
+
+            - name: DB_HOST
+              value: mysql-service
+
+            - name: REDIS_HOST
+              value: redis-service
+---
+apiVersion: v1
+kind: Service
+
+metadata:
+  name: django-service
+
+spec:
+  selector:
+    app: django-app
+
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8000
+
+  type: LoadBalancer
