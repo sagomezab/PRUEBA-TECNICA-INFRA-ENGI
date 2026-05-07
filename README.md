@@ -418,6 +418,33 @@ GET /api/productos/{id}/auditoria/
 
 ---
 
+# Evidencias
+
+## DOCKER
+![Docker](Imagenes/DockerFuncionando.png)
+
+## CRUD
+GET
+![CRUD](Imagenes/GetFuncionando.png)
+POST
+![CRUD](Imagenes/PostFuncionando.png)
+PATCH
+![CRUD](Imagenes/PatchFuncionando.png)
+DELETE
+![CRUD](Imagenes/DeleteFuncionando.png)
+
+## Multitenancy
+![MULTI](Imagenes/Multitenancy.png)
+
+## REDIS
+![REDIS](Imagenes/Redis.png)
+
+## SWAGGER
+![SWA](Imagenes/Swagger.png)
+
+## GIT HUB ACTIONS EXITOSO
+![GIT](Imagenes/GitHub%20Actions.png)
+
 # Estructura proyecto
 
 ```bash
