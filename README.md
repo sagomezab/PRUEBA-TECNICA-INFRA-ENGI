@@ -1,10 +1,18 @@
-# Prueba Técnica - Backend Django + Docker + Redis + MySQL
+# Prueba Técnica 
 
 ## Descripción
 
-Proyecto desarrollado en Django REST Framework para la gestión de productos y órdenes, implementando arquitectura multitenant, persistencia relacional con MySQL y auditoría utilizando Redis como base de datos no relacional.
+Aplicación backend desarrollada en Django REST Framework para la gestión de productos y órdenes.
 
-La solución se encuentra completamente contenedorizada utilizando Docker y Docker Compose.
+La solución implementa:
+
+- CRUD completo
+- Arquitectura multitenant
+- Persistencia relacional con MySQL
+- Auditoría usando Redis
+- Contenedorización con Docker
+- Pipeline CI/CD con GitHub Actions
+- Manifiesto Kubernetes básico
 
 ---
 
@@ -17,12 +25,14 @@ La solución se encuentra completamente contenedorizada utilizando Docker y Dock
 - Redis
 - Docker
 - Docker Compose
+- GitHub Actions
+- Kubernetes
 
 ---
 
 # Arquitectura
 
-La aplicación está compuesta por tres servicios:
+La solución está compuesta por:
 
 - Django App
 - MySQL Database
@@ -30,24 +40,29 @@ La aplicación está compuesta por tres servicios:
 
 ---
 
-# Requerimientos implementados
+# Parte 1 - Desarrollo Backend
 
-## Parte 1 - Backend
+## Funcionalidades implementadas
 
 ### CRUD completo
 
-Se implementaron operaciones CRUD para:
+Se implementó CRUD para:
 
 - Productos
 - Órdenes
+- Tenants
 
-### Persistencia relacional
+---
+
+## Persistencia relacional
 
 Se utilizó MySQL como base de datos relacional principal.
 
-### Multitenancy
+---
 
-Se implementó separación lógica por tenant utilizando relaciones entre entidades.
+## Multitenancy
+
+La aplicación soporta multitenancy mediante separación lógica utilizando tenants.
 
 Ejemplo:
 
@@ -55,23 +70,27 @@ Ejemplo:
 GET /api/productos/?tenant=tenant_a
 ```
 
-### Filtros avanzados
+---
 
-Filtro por tenant:
+## Filtros avanzados
+
+### Filtrar productos por tenant
 
 ```http
 GET /api/productos/?tenant=tenant_a
 ```
 
-Filtro por precio:
+### Filtrar productos por precio mínimo
 
 ```http
 GET /api/productos/?precio_min=1000000
 ```
 
-### Validaciones de negocio
+---
 
-Se implementaron validaciones básicas sobre el precio de productos.
+## Validaciones de negocio
+
+Se implementaron validaciones básicas.
 
 Ejemplo:
 
@@ -83,9 +102,11 @@ Ejemplo:
 }
 ```
 
-### Base de datos no relacional
+---
 
-Se utilizó Redis para almacenar eventos de auditoría de productos.
+## Redis como base de datos no relacional
+
+Redis se utiliza para almacenar eventos de auditoría.
 
 Endpoint:
 
@@ -93,9 +114,23 @@ Endpoint:
 GET /api/productos/1/auditoria/
 ```
 
-### Carga de datos iniciales
+Ejemplo respuesta:
 
-Se implementó un comando personalizado de Django para cargar información desde `data.json`.
+```json
+{
+  "producto_id": "1",
+  "eventos": [
+    "Producto consultado por primera vez"
+  ],
+  "mensaje": "Auditoría almacenada en Redis"
+}
+```
+
+---
+
+## Carga de datos desde JSON
+
+Se implementó un comando personalizado para cargar información desde `data.json`.
 
 Comando:
 
@@ -109,105 +144,147 @@ python manage.py load_data
 
 ## Dockerfile
 
-Se construyó una imagen basada en Python 3.12 Slim.
+Se construyó una imagen Docker basada en Python 3.12 Slim.
 
 Incluye:
 
-- Instalación de dependencias
-- Variables de entorno
-- Exposición del puerto 8000
+- Instalación dependencias
+- Variables entorno
+- Puerto 8000
+- Optimización básica
+
+---
 
 ## Docker Compose
 
-Se definieron los siguientes servicios:
+Servicios incluidos:
 
 - web
 - db
 - redis
 
-Incluye:
+Características:
 
 - Networking
-- Variables de entorno
-- Persistencia
+- Variables entorno
 - Dependencias entre servicios
+- Persistencia
 
 ---
 
-# Estructura del proyecto
+# Parte 3 - CI/CD
+
+## GitHub Actions
+
+Se configuró pipeline automático en:
+
+```text
+.github/workflows/ci.yml
+```
+
+---
+
+## El pipeline ejecuta:
+
+### Instalación dependencias
 
 ```bash
-project/
-│
-├── api/
-├── core/
-├── data.json
-├── Dockerfile
-├── docker-compose.yml
-├── requirements.txt
-├── manage.py
-└── README.md
+pip install -r requirements.txt
 ```
 
----
-
-# Instalación local
-
-## 1. Clonar repositorio
+### Linting
 
 ```bash
-git clone <repo>
-cd proyecto
+flake8 .
 ```
 
----
-
-## 2. Levantar contenedores
+### Pruebas unitarias
 
 ```bash
-docker compose up --build
+python manage.py test
 ```
 
----
-
-## 3. Ejecutar migraciones
+### Construcción Docker
 
 ```bash
-docker exec -it django_app python manage.py migrate
+docker build -t prueba-infra-ey .
 ```
 
 ---
 
-## 4. Cargar datos
+# Parte 4 - Infraestructura y Operaciones
+
+## Kubernetes
+
+Se creó manifiesto básico:
+
+```text
+k8s-deployment.yaml
+```
+
+Incluye:
+
+- Deployment
+- Service
+- Réplicas
+- Variables entorno
+
+---
+
+## Escalamiento horizontal
+
+La aplicación puede escalar horizontalmente incrementando las réplicas del Deployment.
+
+Ejemplo:
+
+```yaml
+replicas: 5
+```
+
+---
+
+## Comandos Linux útiles
+
+### Ver procesos
 
 ```bash
-docker exec -it django_app python manage.py load_data
+ps aux
 ```
 
----
+### Ver uso CPU/Memoria
 
-# Endpoints principales
-
-## Productos
-
-```http
-GET /api/productos/
-POST /api/productos/
-PATCH /api/productos/{id}/
-DELETE /api/productos/{id}/
+```bash
+top
 ```
 
-## Órdenes
+### Ver puertos
 
-```http
-GET /api/ordenes/
-POST /api/ordenes/
+```bash
+netstat -tulnp
 ```
 
-## Auditoría Redis
+### Ver espacio disco
 
-```http
-GET /api/productos/{id}/auditoria/
+```bash
+df -h
+```
+
+### Ver logs Docker
+
+```bash
+docker logs django_app
+```
+
+### Ver contenedores activos
+
+```bash
+docker ps
+```
+
+### Acceder contenedor
+
+```bash
+docker exec -it django_app sh
 ```
 
 ---
@@ -237,24 +314,128 @@ REDIS_HOST=redis
 
 ---
 
-# Validación Docker
+# Instalación local
 
-## Ver contenedores activos
+## 1. Clonar repositorio
 
 ```bash
-docker ps
+git clone <repo>
+cd prueba-infra-ey
 ```
 
-## Acceder a MySQL
+---
+
+## 2. Levantar contenedores
 
 ```bash
-docker exec -it mysql_db mysql -u root -p
+docker compose up --build
 ```
 
-## Acceder a Redis
+---
+
+## 3. Ejecutar migraciones
 
 ```bash
-docker exec -it redis_cache redis-cli
+docker exec -it django_app python manage.py migrate
+```
+
+---
+
+## 4. Cargar datos iniciales
+
+```bash
+docker exec -it django_app python manage.py load_data
+```
+
+---
+
+# Endpoints principales
+
+## Productos
+
+```http
+GET /api/productos/
+POST /api/productos/
+PATCH /api/productos/{id}/
+DELETE /api/productos/{id}/
+```
+
+---
+
+## Órdenes
+
+```http
+GET /api/ordenes/
+POST /api/ordenes/
+```
+
+---
+
+## Auditoría Redis
+
+```http
+GET /api/productos/{id}/auditoria/
+```
+
+---
+
+# Pruebas realizadas
+
+## CRUD
+
+- GET
+- POST
+- PATCH
+- DELETE
+
+---
+
+## Filtros
+
+- Tenant
+- Precio mínimo
+
+---
+
+## Redis
+
+- Persistencia auditoría
+- Consulta desde Redis
+
+---
+
+## Docker
+
+- Build imagen
+- Networking
+- Comunicación entre contenedores
+
+---
+
+## CI/CD
+
+- Pipeline GitHub Actions ejecutándose correctamente
+
+---
+
+# Estructura proyecto
+
+```bash
+project/
+│
+├── .github/
+│   └── workflows/
+│       └── ci.yml
+│
+├── api/
+├── core/
+├── data.json
+├── Dockerfile
+├── docker-compose.yml
+├── k8s-deployment.yaml
+├── requirements.txt
+├── README.md
+└── manage.py
 ```
 
 ---
